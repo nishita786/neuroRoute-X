@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuroroute-x"
+version = "0.1.0"
+description = "Challenge-first, budget-constrained inference control (hackathon MVP)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "TBD" }
+
+# Phase 1 is intentionally stdlib-only. Provider/HTTP/API dependencies are
+# declared when their phase begins and only after approval.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+markers = [
+    "integration: tests that touch files or subprocesses",
+]
+
+[tool.ruff]
+src = ["src", "tests"]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
