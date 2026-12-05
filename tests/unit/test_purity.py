@@ -13,6 +13,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
 
@@ -84,3 +86,25 @@ print(json.dumps({"forbidden": forbidden}))
 """ % (FORBIDDEN,)
     payload = _run(code)
     assert payload["forbidden"] == []
+
+
+def test_episode_coordinator_imports_no_orchestration_library() -> None:
+    code = """
+import json, sys
+import neuroroute.execution.episode
+forbidden = sorted(m for m in %r if m in sys.modules)
+print(json.dumps({"forbidden": forbidden}))
+""" % (FORBIDDEN,)
+    payload = _run(code)
+    assert payload["forbidden"] == []
+
+
+def test_workflow_package_is_the_only_langgraph_importer() -> None:
+    pytest.importorskip("langgraph")
+    code = """
+import json, sys
+import neuroroute.workflow
+print(json.dumps({"langgraph_loaded": "langgraph" in sys.modules}))
+"""
+    payload = _run(code)
+    assert payload["langgraph_loaded"] is True

@@ -225,6 +225,8 @@ class ExecutionOrchestrator:
                 model=exc.model,
                 elapsed_ms=exc.elapsed_ms,
                 cost_usd=exc.cost_usd,
+                http_status=exc.http_status,
+                status_name=exc.status_name,
             )
 
         if not isinstance(completion, Completion):
@@ -331,6 +333,8 @@ class ExecutionOrchestrator:
         model: str | None = None,
         elapsed_ms: int | None = None,
         cost_usd: float | None = None,
+        http_status: int | None = None,
+        status_name: str | None = None,
     ) -> ExecutionResult:
         status = (
             ExecutionStatus.TIMEOUT
@@ -344,6 +348,8 @@ class ExecutionOrchestrator:
             model=model,
             provider_failure_kind=kind,
             retryable=kind in _RETRYABLE_KINDS,
+            provider_http_status=http_status,
+            provider_status_name=status_name,
         )
 
         if cost_usd is None:
@@ -382,6 +388,8 @@ class ExecutionOrchestrator:
                     model=model,
                     provider_failure_kind=kind,
                     retryable=False,
+                    provider_http_status=http_status,
+                    provider_status_name=status_name,
                 ),
                 reservation_id=reservation_id,
             )

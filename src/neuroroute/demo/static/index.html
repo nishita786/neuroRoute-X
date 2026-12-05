@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NeuroRoute-X Phase 5 Demo</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">NeuroRoute-X · Phase 5 local demo</p>
+        <h1>Challenge-first inference control</h1>
+      </div>
+      <span class="mode-badge">DETERMINISTIC MOCK · NOT REAL GEMINI</span>
+    </header>
+
+    <section class="warning-card" aria-label="Demo limitations">
+      <h2>What this demo is — and is not</h2>
+      <ul id="limitations-list">
+        <li>All inference is deterministic mock inference. No Gemini or external API is called.</li>
+        <li>Cost and latency are configured fixtures, not measured real-model performance.</li>
+        <li>Adaptive priors are provisional and uncalibrated.</li>
+        <li>Code execution is unavailable by default. Submitted code is never executed.</li>
+      </ul>
+    </section>
+
+    <main class="layout">
+      <section class="panel controls">
+        <h2>Run an episode</h2>
+        <form id="run-form">
+          <label for="query">Question</label>
+          <textarea id="query" name="query" rows="3" placeholder="What is 2 + 2?" required></textarea>
+
+          <label for="task-type">Task type</label>
+          <select id="task-type" name="task_type">
+            <option value="math">math</option>
+            <option value="code">code</option>
+          </select>
+
+          <button type="submit" id="run-button">Run</button>
+        </form>
+
+        <h3>Reproducible scenarios</h3>
+        <div id="scenario-buttons" class="scenario-grid"></div>
+
+        <p class="hint">
+          Mock provider reads only the query text. It has no access to evaluation
+          gold answers.
+        </p>
+      </section>
+
+      <section class="panel results" aria-live="polite">
+        <div id="error-box" class="error-box hidden" role="alert"></div>
+
+        <div id="summary-box" class="summary-box hidden">
+          <div class="summary-headline">
+            <span id="final-action" class="action-pill"></span>
+            <span id="final-reason" class="muted"></span>
+          </div>
+          <p id="final-answer" class="final-answer"></p>
+          <p id="degrade-note" class="degrade-note hidden"></p>
+        </div>
+
+        <div id="timeline" class="timeline"></div>
+
+        <details id="raw-details" class="raw-details hidden">
+          <summary>Raw response JSON</summary>
+          <pre id="raw-json"></pre>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        This is a local research demo. A checker PASS is non-authoritative evidence,
+        not proof. The STRONG Gemini provider is unverified and unused here.
+      </p>
+    </footer>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

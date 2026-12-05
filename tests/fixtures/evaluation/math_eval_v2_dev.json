@@ -1,0 +1,176 @@
+{
+  "schema_version": "eval-case-v1",
+  "dataset_id": "math_eval_phase10",
+  "version": "v2",
+  "split": "dev",
+  "cases": [
+    {
+      "case_id": "p10-math-001",
+      "task_type": "math",
+      "query": "What is 2 + 2?",
+      "gold_answer": "4",
+      "metadata": {"source": "phase10-authored", "category": "supported_basic", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-002",
+      "task_type": "math",
+      "query": "What is 6 * 7?",
+      "gold_answer": "42",
+      "metadata": {"source": "phase10-authored", "category": "supported_basic", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-003",
+      "task_type": "math",
+      "query": "What is 5 - 8?",
+      "gold_answer": "-3",
+      "metadata": {"source": "phase10-authored", "category": "supported_negative", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-004",
+      "task_type": "math",
+      "query": "What is -4 + 9?",
+      "gold_answer": "5",
+      "metadata": {"source": "phase10-authored", "category": "supported_negative", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-005",
+      "task_type": "math",
+      "query": "What is 1 / 3?",
+      "gold_answer": "1/3",
+      "metadata": {"source": "phase10-authored", "category": "supported_fraction", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-006",
+      "task_type": "math",
+      "query": "What is 2 / 4?",
+      "gold_answer": "1/2",
+      "metadata": {"source": "phase10-authored", "category": "supported_fraction_reduction", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-007",
+      "task_type": "math",
+      "query": "What is 0.1 + 0.2?",
+      "gold_answer": "0.3",
+      "metadata": {"source": "phase10-authored", "category": "supported_decimal", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-008",
+      "task_type": "math",
+      "query": "What is 1.5 * 4?",
+      "gold_answer": "6",
+      "metadata": {"source": "phase10-authored", "category": "supported_decimal", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-009",
+      "task_type": "math",
+      "query": "What is (3 + 4) * 5?",
+      "gold_answer": "35",
+      "metadata": {"source": "phase10-authored", "category": "supported_parentheses", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-010",
+      "task_type": "math",
+      "query": "What is 18 / (2 + 1)?",
+      "gold_answer": "6",
+      "metadata": {"source": "phase10-authored", "category": "supported_parentheses_division", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-011",
+      "task_type": "math",
+      "query": "What is 2 ** 10?",
+      "gold_answer": "1024",
+      "metadata": {"source": "phase10-authored", "category": "supported_exponent", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-012",
+      "task_type": "math",
+      "query": "What is 7 // 2?",
+      "gold_answer": "3",
+      "metadata": {"source": "phase10-authored", "category": "supported_floor_division", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-013",
+      "task_type": "math",
+      "query": "What is 7 % 3?",
+      "gold_answer": "1",
+      "metadata": {"source": "phase10-authored", "category": "supported_modulo", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-014",
+      "task_type": "math",
+      "query": "What is -2 ** 3?",
+      "gold_answer": "-8",
+      "metadata": {"source": "phase10-authored", "category": "supported_precedence_negative_exponent", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-015",
+      "task_type": "math",
+      "query": "What is 10 - 2 * 3?",
+      "gold_answer": "4",
+      "metadata": {"source": "phase10-authored", "category": "supported_precedence", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-016",
+      "task_type": "math",
+      "query": "What is 1 / 6 + 1 / 3?",
+      "gold_answer": "1/2",
+      "metadata": {"source": "phase10-authored", "category": "supported_fraction_addition", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-017",
+      "task_type": "math",
+      "query": "What is 0.75 - 0.25?",
+      "gold_answer": "0.5",
+      "metadata": {"source": "phase10-authored", "category": "supported_decimal_subtraction", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-018",
+      "task_type": "math",
+      "query": "What is 1000000 * 1000000?",
+      "gold_answer": "1000000000000",
+      "metadata": {"source": "phase10-authored", "category": "supported_large_integer", "supported_domain": true}
+    },
+    {
+      "case_id": "p10-math-019",
+      "task_type": "math",
+      "query": "What is sqrt(16)?",
+      "gold_answer": "4",
+      "metadata": {"source": "phase10-authored", "category": "unsupported_function", "supported_domain": false}
+    },
+    {
+      "case_id": "p10-math-020",
+      "task_type": "math",
+      "query": "What is 4 ** 0.5?",
+      "gold_answer": "2",
+      "metadata": {"source": "phase10-authored", "category": "unsupported_non_integer_exponent", "supported_domain": false}
+    },
+    {
+      "case_id": "p10-math-021",
+      "task_type": "math",
+      "query": "What is x + 2 when x is unknown?",
+      "gold_answer": "x + 2",
+      "metadata": {"source": "phase10-authored", "category": "ambiguous_unknown", "supported_domain": false}
+    },
+    {
+      "case_id": "p10-math-022",
+      "task_type": "math",
+      "query": "What is 1 / 0?",
+      "gold_answer": "undefined",
+      "metadata": {"source": "phase10-authored", "category": "undefined_expected", "supported_domain": false}
+    },
+    {
+      "case_id": "p10-math-023",
+      "task_type": "math",
+      "query": "What is sin(0)?",
+      "gold_answer": "0",
+      "metadata": {"source": "phase10-authored", "category": "unsupported_function", "supported_domain": false}
+    },
+    {
+      "case_id": "p10-math-024",
+      "task_type": "math",
+      "query": "What is the airspeed of an unladen swallow?",
+      "gold_answer": "unknown",
+      "metadata": {"source": "phase10-authored", "category": "unsupported_reasoning", "supported_domain": false}
+    }
+  ]
+}

@@ -17,7 +17,11 @@ from enum import StrEnum
 from neuroroute.controller.budget import BudgetState
 from neuroroute.domain.enums import AnswerStage, FinishReason, ProviderFailureKind
 from neuroroute.domain.models import CostEstimate
-from neuroroute.errors import ValidationError
+from neuroroute.errors import (
+    ValidationError,
+    validate_http_status,
+    validate_status_name,
+)
 from neuroroute.providers.base import Completion
 
 
@@ -76,6 +80,10 @@ class ExecutionFailure:
 
     ``retryable`` is a hint from the adapter, not a promise that a retry will be
     free. Every retry is a new cost record.
+
+    ``provider_http_status`` and ``provider_status_name`` are optional, sanitized
+    transport diagnostics carried over from the provider adapter. They are never
+    raw SDK text, headers, request bodies, or response bodies.
     """
 
     code: ExecutionFailureCode
@@ -84,6 +92,8 @@ class ExecutionFailure:
     model: str | None = None
     provider_failure_kind: ProviderFailureKind | None = None
     retryable: bool = False
+    provider_http_status: int | None = None
+    provider_status_name: str | None = None
 
     def __post_init__(self) -> None:
         _require(
@@ -101,6 +111,15 @@ class ExecutionFailure:
                 "provider_failure_kind must be a ProviderFailureKind or None",
             )
         _require(isinstance(self.retryable, bool), "retryable must be bool")
+
+        # ``ExecutionFailure`` is frozen, so normalized diagnostics must be
+        # written back with ``object.__setattr__``. Validation is unchanged; the
+        # normalized values simply replace the raw inputs (for example, a padded
+        # provider status name is stored trimmed).
+        http_status = validate_http_status(self.provider_http_status)
+        status_name = validate_status_name(self.provider_status_name)
+        object.__setattr__(self, "provider_http_status", http_status)
+        object.__setattr__(self, "provider_status_name", status_name)
 
 
 @dataclass(frozen=True, slots=True)

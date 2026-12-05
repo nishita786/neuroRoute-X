@@ -8,16 +8,128 @@ stop and ask the maintainer.
 
 ## 0. Current phase gate
 
-**Phase 2.1 — Execution layer skeleton (approved).** Phase 1 (stdlib domain
-models, budget ledger, pure decision engine, unit tests) is complete. The
-maintainer has approved only the first part of Phase 2: provider protocols,
-deterministic mocks, typed execution results, a minimal constructor-injected
-orchestrator, and unit tests. See `docs/PHASE2_REPORT.md`.
+**Current phase — Phase 10: authoritative verification and Gemini evaluation (approved).**
+Phase 10 authorizes an explicit trusted-exact verification profile (deterministic
+`Fraction` arithmetic, strict extraction, independent expected answers, explicit
+trust levels/provenance), a wider versioned arithmetic benchmark, and offline
+real-provider evaluation strategies (initial-only, fixed trusted verification,
+adaptive) exercised with fake Gemini clients. The Phase 9 scope remains in
+force: mock-default demo with per-request `mock | gemini` selection, pinned BASE
+`gemini-3.1-flash-lite`, zero-USD policy, at most one initial Gemini call per
+episode when explicitly selected, no retries, no fallback to mock, no billing or
+paid model, and no candidate-code execution. The default demo projector remains
+non-authoritative (`TRUSTED_CHECKERS` empty); authoritative PASS/FAIL evidence is
+produced only by explicitly configuring the trusted-exact projector, and
+`proof`/`correctness_claim` remain false/`None` (no calibrated probability claim).
+LangGraph orchestration and controller/budget contracts are preserved; mock and
+real-provider evaluation aggregates must never be combined. No live Gemini calls
+are authorized by Phase 10 implementation/testing. See `docs/PHASE9_REPORT.md`
+and `docs/PHASE10_REPORT.md`.
 
-Still prohibited without explicit approval: real model/provider calls, network
-or HTTP adapters, package installation, FastAPI or any UI, arbitrary code
-execution, database/storage infrastructure, the full decision loop, and any
-benchmark or performance claim. Do not start the next Phase 2 part.
+The Phase 6 and Phase 6.1 scope remains in force:
+
+Approved scope: four nodes (`initial`, `decision`, `challenge`, `finalize`),
+conditional routing, trace events emitted by the nodes that actually ran, parity
+tests against `AdaptiveEpisodeCoordinator`, and an optional `graph` extra
+(`langgraph>=1.0.10,<2`). The graph uses no checkpointer, database, retry
+policy, loop, repair, escalation, or second challenge. The core (`domain/`,
+`controller/`, `execution/`, `providers/`) remains stdlib-only and must not
+import LangGraph. No live provider calls, billing, or code execution. Phase 6
+permits the narrowly scoped stage extraction in `execution/episode.py` and the
+`pyproject.toml` graph extra; all other Phase 2-era prohibitions remain in
+force. See `docs/PHASE6_REPORT.md` and `docs/PHASE6_1_REPORT.md`.
+
+**Phase 2.2a — Minimal Gemini provider adapter (approved).** Phase 2.2b.1,
+2.2b.2 and 2.2b.3 additionally approve exactly two manually invoked smoke
+scripts (`examples/gemini_base_smoke_test.py`,
+`examples/gemini_strong_smoke_test.py`), one request each to
+`gemini-3.1-flash-lite` and `gemini-3.6-flash`, plus sanitized transport
+diagnostics (HTTP status code and provider status name) on provider failures.
+Only those two scripts may make a live provider call, and only when the
+maintainer runs them manually after review. Phase 1 and Phase 2.1 are complete
+and frozen. The maintainer approved only this narrowly scoped work: an optional
+`google-genai` dependency, a lazily imported Gemini adapter with three
+role-specific provider classes, versioned prompt templates, a validated
+free-tier pricing guard, fake-client unit tests, the two manual smoke scripts,
+and `docs/PHASE2_2_REPORT.md`. See `docs/PHASE2_REPORT.md` and
+`docs/PHASE2_2_REPORT.md`.
+
+Phase 2.2 status: the BASE smoke request completed successfully; the STRONG
+smoke request was attempted once and failed at the transport level (HTTP 504
+`DEADLINE_EXCEEDED`). STRONG remains an optional, currently unverified provider.
+No further live Gemini calls are authorized, and billing remains disabled.
+
+Phase 2.2 constraints:
+
+- The only permitted live Gemini calls were the two smoke-script invocations
+  above, run manually by the maintainer after review. Every other live provider
+  call, retry, automatic fallback, paid call, and billing activation remains
+  prohibited without separate explicit maintainer approval. Implementation and
+  tests make no network or model calls.
+- Free-tier-only configuration; unknown or paid pricing must fail loudly.
+- API keys come only from `GEMINI_API_KEY`, are passed explicitly, and must
+  never be printed, logged, or committed.
+- The core project must remain importable without the Gemini SDK.
+- Keep availability, free-tier eligibility, and successful inference as separate
+  claims. A free-tier BASE/STRONG pair has been manually verified for
+  availability and eligibility; successful inference has been demonstrated only
+  for BASE. Do not claim provider-side cost is zero, or that STRONG inference
+  works, until observed.
+
+**Phase 2.3 — Independent verification engine (approved).** The maintainer
+authorizes a new stdlib-only package, `src/neuroroute/challengers/`, that
+produces structured verification results and `EvidenceItem`s without touching
+the decision path. Approved scope:
+
+- The `challengers/` package: result and context types, strict answer
+  extraction, an AST-allowlisted arithmetic evaluator using
+  `fractions.Fraction`, and a math checker.
+- A controlled, versioned code benchmark registry.
+- `CodeChallenger` with injected fake runners for tests only.
+- `UnavailableRunner` as the only shipped runner. It must never execute
+  candidate code: no process spawning, no `exec`/`eval`, and no importing
+  candidate code.
+- Registry-owned evidence projection (`TrustedChecker`, `EvidenceProjector`,
+  `project_evidence`).
+- `TRUSTED_CHECKERS` must remain empty. All Phase 2.3 evidence must remain
+  non-authoritative.
+- Unit tests and import-purity tests.
+- `docs/PHASE2_3_REPORT.md`.
+
+Phase 2.3 additionally requires:
+
+- `ChallengeResult.detail` is defensively copied and immutable. Non-finite
+  float values in `detail` are rejected.
+- Simulated fake-runner outcomes are test fixtures and must never be described
+  as real benchmark execution.
+- Preserve the distinction between `INCONCLUSIVE` verification (the verifier
+  reached no verdict) and `UNAVAILABLE` execution (the checker or runner did not
+  run, timed out, or failed).
+- Do not claim `EvidenceItem.authoritative` is globally protected. Its public
+  Phase 1 constructor remains a known limitation.
+
+Phase 2.3 prohibits, without separate explicit maintainer approval:
+
+- Executing model-generated code in any form, including subprocesses, `exec`,
+  `eval`, shells, containers, or local runners.
+- Any sandbox or isolation claim.
+- Controller, orchestrator, API, or routing-loop integration; verification
+  results are not wired into `decide()` or any episode runner.
+- Repair, escalation, termination, hysteresis, or empirical success-rate,
+  calibration, or bandit updates.
+- Changes to Phase 1 or Phase 2 source files (`domain/`, `controller/`,
+  `execution/`, `providers/`, `errors.py`, `pyproject.toml`). The new package
+  consumes them read-only.
+- New dependencies (no SymPy, NumPy, Docker SDK, or similar).
+- Live API calls, network requests, or billing activation.
+- Authoritative checker configuration; `TRUSTED_CHECKERS` may not be populated.
+
+Still prohibited without explicit approval: any further live provider calls,
+live demos, FastAPI or any UI, React/LangChain/frontend work, adaptive routing
+beyond the implemented controller, YAML/Pydantic configuration,
+database/storage infrastructure, arbitrary code execution, checkpoints or
+resumability, and any benchmark or performance claim. Do not start Phase 2.4 or
+any later part without a new phase-gate entry.
 
 When the phase changes, update this section with the active phase and the
 approved scope.

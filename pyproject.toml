@@ -16,6 +16,10 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+gemini = ["google-genai>=1.67,<2"]
+# Phase 6 optional orchestration adapter. The core stays stdlib-only and does
+# not import LangGraph; only `neuroroute.workflow` requires this extra.
+graph = ["langgraph>=1.0.10,<2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

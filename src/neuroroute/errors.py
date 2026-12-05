@@ -8,8 +8,46 @@ phases.
 from __future__ import annotations
 
 import math
+import re
 
 from neuroroute.domain.enums import ProviderFailureKind
+
+_STATUS_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
+
+
+def validate_http_status(value: int | None) -> int | None:
+    """Return a validated HTTP status code, or ``None`` when absent.
+
+    Diagnostics are optional and additive. A malformed or truncated status is a
+    bug in the adapter, so it fails loudly instead of being printed as if it
+    were a real provider response.
+    """
+
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValidationError("http_status must be an int or None")
+    if not 100 <= value <= 599:
+        raise ValidationError("http_status must be in [100, 599]")
+    return value
+
+
+def validate_status_name(value: str | None) -> str | None:
+    """Return a validated provider status name, or ``None`` when absent.
+
+    Only short upper-case tokens such as ``UNAVAILABLE`` or
+    ``RESOURCE_EXHAUSTED`` are accepted. This keeps arbitrary SDK text out of
+    structured diagnostics and out of printed output.
+    """
+
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValidationError("status_name must be a string or None")
+    name = value.strip()
+    if _STATUS_NAME_RE.fullmatch(name) is None:
+        raise ValidationError("status_name must be a short upper-case provider status")
+    return name
 
 
 class NeuroRouteError(Exception):
@@ -67,6 +105,11 @@ class ProviderError(NeuroRouteError):
     ``elapsed_ms`` is measured wall-clock time when known. ``cost_usd`` is
     measured spend when known; ``None`` means **unmeasured**, not zero. Callers
     must not silently treat an unmeasured failure as a free call.
+
+    ``http_status`` and ``status_name`` are optional, sanitized transport
+    diagnostics: a numeric HTTP status and the provider's short status token
+    (for example ``UNAVAILABLE``). They are never raw SDK text, headers, request
+    bodies, or response bodies.
     """
 
     def __init__(
@@ -78,6 +121,8 @@ class ProviderError(NeuroRouteError):
         kind: ProviderFailureKind = ProviderFailureKind.UNAVAILABLE,
         elapsed_ms: int | None = None,
         cost_usd: float | None = None,
+        http_status: int | None = None,
+        status_name: str | None = None,
     ) -> None:
         if not isinstance(message, str) or message.strip() == "":
             raise ValidationError("provider error message must be non-empty")
@@ -100,9 +145,14 @@ class ProviderError(NeuroRouteError):
             if elapsed_ms is None:
                 raise ValidationError("a measured cost_usd requires elapsed_ms")
 
+        http_status_value = validate_http_status(http_status)
+        status_name_value = validate_status_name(status_name)
+
         super().__init__(message)
         self.provider = provider
         self.model = model
         self.kind = kind
         self.elapsed_ms = elapsed_ms
         self.cost_usd = None if cost_usd is None else float(cost_usd)
+        self.http_status = http_status_value
+        self.status_name = status_name_value

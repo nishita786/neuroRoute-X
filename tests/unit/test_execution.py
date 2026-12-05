@@ -20,7 +20,7 @@ from neuroroute.domain.enums import (
     TaskType,
 )
 from neuroroute.domain.models import Answer, Budget, CostEstimate
-from neuroroute.errors import ValidationError
+from neuroroute.errors import ProviderError, ValidationError
 from neuroroute.execution.orchestrator import DEFAULT_TIMEOUT_S, ExecutionOrchestrator
 from neuroroute.execution.results import (
     ExecutionFailure,
@@ -122,6 +122,22 @@ class HangingInitialProvider:
     async def generate(self, request: InitialAnswerRequest) -> Completion:
         await asyncio.Event().wait()
         raise AssertionError("unreachable")
+
+
+class DiagnosticFailureInitialProvider:
+    """Raises a provider error carrying sanitized transport diagnostics."""
+
+    async def generate(self, request: InitialAnswerRequest) -> Completion:
+        raise ProviderError(
+            "gemini request failed (unavailable) with HTTP status 503",
+            provider="gemini",
+            model=DEFAULT_BASE_MODEL.name,
+            kind=ProviderFailureKind.UNAVAILABLE,
+            elapsed_ms=37,
+            cost_usd=0.0,
+            http_status=503,
+            status_name="UNAVAILABLE",
+        )
 
 
 class FixedInitialProvider:
@@ -347,6 +363,68 @@ def test_provider_failure_with_known_cost_is_settled_with_actuals() -> None:
     assert result.budget.spent_usd == pytest.approx(0.0005)
     assert result.budget.open_reservation_ids == ()
     assert not result.reservation_is_open
+
+
+def test_provider_transport_diagnostics_reach_the_execution_failure() -> None:
+    result = run(
+        build_orchestrator(initial=DiagnosticFailureInitialProvider()).generate_initial(
+            initial_request(),
+            state=state(),
+            estimate=estimate(usd=0.0, ms=100),
+        )
+    )
+
+    assert result.status is ExecutionStatus.PROVIDER_FAILURE
+    assert result.failure is not None
+    assert result.failure.provider_failure_kind is ProviderFailureKind.UNAVAILABLE
+    assert result.failure.provider_http_status == 503
+    assert result.failure.provider_status_name == "UNAVAILABLE"
+    assert result.failure.retryable is True
+    assert result.actual == CostEstimate(usd=0.0, latency_ms=37)
+    assert not result.reservation_is_open
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"provider_http_status": 99},
+        {"provider_http_status": True},
+        {"provider_http_status": "503"},
+        {"provider_status_name": "bad status"},
+        {"provider_status_name": 503},
+    ],
+)
+def test_execution_failure_rejects_unsafe_transport_diagnostics(
+    kwargs: dict[str, object],
+) -> None:
+    with pytest.raises(ValidationError):
+        ExecutionFailure(
+            code=ExecutionFailureCode.PROVIDER_UNAVAILABLE,
+            message="boom",
+            **kwargs,  # type: ignore[arg-type]
+        )
+
+
+def test_execution_failure_normalizes_padded_status_name() -> None:
+    failure = ExecutionFailure(
+        code=ExecutionFailureCode.PROVIDER_UNAVAILABLE,
+        message="boom",
+        provider_http_status=503,
+        provider_status_name="  UNAVAILABLE  ",
+    )
+
+    assert failure.provider_status_name == "UNAVAILABLE"
+    assert failure.provider_http_status == 503
+
+
+def test_execution_failure_keeps_absent_diagnostics_as_none() -> None:
+    failure = ExecutionFailure(
+        code=ExecutionFailureCode.PROVIDER_UNAVAILABLE,
+        message="boom",
+    )
+
+    assert failure.provider_http_status is None
+    assert failure.provider_status_name is None
 
 
 def test_provider_reported_timeout_maps_to_timeout_status() -> None:

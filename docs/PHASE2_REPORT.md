@@ -174,7 +174,7 @@ Result at the time of this report:
 | Phase 1 tests preserved | 165 passed |
 | New tests | 93 (51 provider, 41 execution, 1 purity) |
 | `compileall` | OK |
-| `ruff` / `mypy` | Not run; neither tool is installed in this environment |
+| `ruff` / `mypy` | Not run; `ruff` was not installed, while `mypy 1.11.2` was available but not run in that phase |
 | Model/network calls | None |
 | Packages installed | None |
 

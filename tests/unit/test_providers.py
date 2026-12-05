@@ -391,6 +391,44 @@ def test_provider_error_accepts_measured_zero_cost_with_elapsed() -> None:
     assert error.elapsed_ms == 0
 
 
+def test_provider_error_accepts_sanitized_transport_diagnostics() -> None:
+    error = ProviderError(
+        "boom",
+        provider=MOCK_PROVIDER_NAME,
+        model="mock-base-1",
+        http_status=503,
+        status_name="UNAVAILABLE",
+    )
+
+    assert error.http_status == 503
+    assert error.status_name == "UNAVAILABLE"
+
+
+@pytest.mark.parametrize("http_status", [99, 600, True, "503", 503.0])
+def test_provider_error_rejects_invalid_http_status(http_status: object) -> None:
+    with pytest.raises(ValidationError):
+        ProviderError(
+            "boom",
+            provider=MOCK_PROVIDER_NAME,
+            model="mock-base-1",
+            http_status=http_status,  # type: ignore[arg-type]
+        )
+
+
+@pytest.mark.parametrize(
+    "status_name",
+    ["", "lowercase", "WITH SPACE", "A" * 65, "UNAVAILABLE; DROP", 503],
+)
+def test_provider_error_rejects_unsafe_status_name(status_name: object) -> None:
+    with pytest.raises(ValidationError):
+        ProviderError(
+            "boom",
+            provider=MOCK_PROVIDER_NAME,
+            model="mock-base-1",
+            status_name=status_name,  # type: ignore[arg-type]
+        )
+
+
 # ---------------------------------------------------------------------------
 # Guard against accidentally treating a fixture rate as calibrated
 # ---------------------------------------------------------------------------

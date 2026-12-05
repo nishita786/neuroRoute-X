@@ -1,0 +1,32 @@
+{
+  "schema_version": "eval-case-v1",
+  "dataset_id": "math_eval_fixture",
+  "version": "v1",
+  "split": "eval",
+  "cases": [
+    {
+      "case_id": "eval-math-001",
+      "task_type": "math",
+      "query": "What is 5 - 8?",
+      "gold_answer": "-3",
+      "fixture_self_reported_confidence": 0.85,
+      "metadata": {"source": "fixture", "difficulty": "easy"}
+    },
+    {
+      "case_id": "eval-math-002",
+      "task_type": "math",
+      "query": "What is 2 ** 10?",
+      "gold_answer": "1024",
+      "fixture_self_reported_confidence": 0.55,
+      "metadata": {"source": "fixture", "difficulty": "medium"}
+    },
+    {
+      "case_id": "eval-math-003",
+      "task_type": "math",
+      "query": "What is 0.1 + 0.2?",
+      "gold_answer": "0.3",
+      "fixture_self_reported_confidence": 0.35,
+      "metadata": {"source": "fixture", "difficulty": "medium"}
+    }
+  ]
+}

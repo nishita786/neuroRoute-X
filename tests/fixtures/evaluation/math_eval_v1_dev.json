@@ -1,0 +1,32 @@
+{
+  "schema_version": "eval-case-v1",
+  "dataset_id": "math_eval_fixture",
+  "version": "v1",
+  "split": "dev",
+  "cases": [
+    {
+      "case_id": "dev-math-001",
+      "task_type": "math",
+      "query": "What is 2 + 2?",
+      "gold_answer": "4",
+      "fixture_self_reported_confidence": 0.95,
+      "metadata": {"source": "fixture", "difficulty": "easy"}
+    },
+    {
+      "case_id": "dev-math-002",
+      "task_type": "math",
+      "query": "What is 6 * 7?",
+      "gold_answer": "42",
+      "fixture_self_reported_confidence": 0.90,
+      "metadata": {"source": "fixture", "difficulty": "easy"}
+    },
+    {
+      "case_id": "dev-math-003",
+      "task_type": "math",
+      "query": "What is 1 / 3?",
+      "gold_answer": "1/3",
+      "fixture_self_reported_confidence": 0.40,
+      "metadata": {"source": "fixture", "difficulty": "medium"}
+    }
+  ]
+}
