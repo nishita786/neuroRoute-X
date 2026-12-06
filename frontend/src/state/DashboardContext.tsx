@@ -62,6 +62,64 @@ interface DashboardContextValue {
 
 const DashboardContext = React.createContext<DashboardContextValue | null>(null);
 
+const RUNS_STORAGE_KEY = "neuroroute-x-runs-v1";
+const MAX_STORED_RUNS = 10;
+const SECRET_KEY_MARKERS = [
+  "api_key",
+  "apikey",
+  "secret",
+  "password",
+  "credential",
+  "authorization",
+  "private_key",
+];
+
+/** Strip secret-like fields before session persistence (defense in depth; the
+ * API never sends keys, and token *usage* fields are numbers, not secrets). */
+function sanitizeForStorage(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sanitizeForStorage);
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      const lowered = key.toLowerCase();
+      if (SECRET_KEY_MARKERS.some((marker) => lowered.includes(marker))) continue;
+      out[key] = sanitizeForStorage(entry);
+    }
+    return out;
+  }
+  return value;
+}
+
+interface StoredRuns {
+  runs: RunRecord[];
+  currentRunId: string | null;
+}
+
+function loadStoredRuns(): StoredRuns {
+  try {
+    const raw = window.sessionStorage.getItem(RUNS_STORAGE_KEY);
+    if (!raw) return { runs: [], currentRunId: null };
+    const parsed = JSON.parse(raw) as StoredRuns;
+    const runs = Array.isArray(parsed.runs)
+      ? parsed.runs.filter(
+          (run) =>
+            run !== null &&
+            typeof run === "object" &&
+            typeof run.id === "string" &&
+            run.payload !== null &&
+            typeof run.payload === "object",
+        )
+      : [];
+    const currentRunId =
+      typeof parsed.currentRunId === "string" && runs.some((run) => run.id === parsed.currentRunId)
+        ? parsed.currentRunId
+        : (runs[0]?.id ?? null);
+    return { runs: runs.slice(0, MAX_STORED_RUNS), currentRunId };
+  } catch {
+    return { runs: [], currentRunId: null };
+  }
+}
+
 function newId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
@@ -82,8 +140,9 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [catalogError, setCatalogError] = React.useState<string | null>(null);
   const [bootstrapping, setBootstrapping] = React.useState(true);
 
-  const [runs, setRuns] = React.useState<RunRecord[]>([]);
-  const [currentRunId, setCurrentRunId] = React.useState<string | null>(null);
+  const [storedRuns] = React.useState<StoredRuns>(loadStoredRuns);
+  const [runs, setRuns] = React.useState<RunRecord[]>(storedRuns.runs);
+  const [currentRunId, setCurrentRunId] = React.useState<string | null>(storedRuns.currentRunId);
   const [running, setRunning] = React.useState(false);
   const [runError, setRunError] = React.useState<string | null>(null);
   const [lastRequestedMode, setLastRequestedMode] =
@@ -141,6 +200,21 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     void loadBootstrap();
     void loadEvaluation();
   }, [loadBootstrap, loadEvaluation]);
+
+  // Persist session runs so navigation/refresh never loses the selected run.
+  // sessionStorage only (per-tab session); failures (quota/private mode) are
+  // non-fatal — in-memory state still works for the current page load.
+  React.useEffect(() => {
+    try {
+      const stored: StoredRuns = {
+        runs: runs.slice(0, MAX_STORED_RUNS).map((run) => sanitizeForStorage(run) as RunRecord),
+        currentRunId,
+      };
+      window.sessionStorage.setItem(RUNS_STORAGE_KEY, JSON.stringify(stored));
+    } catch {
+      // Storage unavailable/full: keep the in-memory session usable.
+    }
+  }, [runs, currentRunId]);
 
   const runScenario = React.useCallback(
     async (
@@ -233,7 +307,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   }, [evaluation?.selected, loadBootstrap, loadEvaluation]);
 
   const currentRun = React.useMemo(
-    () => runs.find((run) => run.id === currentRunId) ?? null,
+    () => runs.find((run) => run.id === currentRunId) ?? runs[0] ?? null,
     [runs, currentRunId],
   );
 
